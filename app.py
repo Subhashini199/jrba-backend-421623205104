@@ -6,12 +6,15 @@ from flask import Flask, request, jsonify
 app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Database configuration
 DB_PATH = os.getenv(
-    "DATABASE_PATH",
+    "LIBRARY_DB",
     os.path.join(BASE_DIR, "reading_room.db")
 )
 
-API_KEY = os.getenv("API_KEY", "kalvi-secret-key")
+# API key
+API_KEY = os.getenv("API_KEY", "kalvi-dev-key")
 
 
 # Database connection
@@ -42,7 +45,7 @@ def init_db():
     conn.close()
 
 
-# API key protection for write operations
+# API key protection
 def check_api_key():
     return request.headers.get("X-API-Key") == API_KEY
 
@@ -50,10 +53,7 @@ def check_api_key():
 # Health endpoint
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({
-        "status": "healthy",
-        "message": "Kalvi Reading Room API is running"
-    }), 200
+    return jsonify({"status": "ok"}), 200
 
 
 # Get all books with optional filters
@@ -122,11 +122,18 @@ def add_book():
     if not isinstance(author, str) or not author.strip():
         return jsonify({"error": "Author is required"}), 400
 
-    if not isinstance(available_copies, int) or isinstance(available_copies, bool) or available_copies < 0:
-        return jsonify({"error": "Available copies must be a non-negative integer"}), 400
+    if (
+        not isinstance(available_copies, int)
+        or isinstance(available_copies, bool)
+        or available_copies < 0
+    ):
+        return jsonify({
+            "error": "Available copies must be a non-negative integer"
+        }), 400
 
     if published_year is not None and (
-        not isinstance(published_year, int) or isinstance(published_year, bool)
+        not isinstance(published_year, int)
+        or isinstance(published_year, bool)
     ):
         return jsonify({"error": "Published year must be an integer"}), 400
 
@@ -181,7 +188,10 @@ def update_book(book_id):
     author = data.get("author", book["author"])
     genre = data.get("genre", book["genre"])
     published_year = data.get("published_year", book["published_year"])
-    available_copies = data.get("available_copies", book["available_copies"])
+    available_copies = data.get(
+        "available_copies",
+        book["available_copies"]
+    )
 
     if not isinstance(title, str) or not title.strip():
         conn.close()
@@ -191,12 +201,19 @@ def update_book(book_id):
         conn.close()
         return jsonify({"error": "Author is required"}), 400
 
-    if not isinstance(available_copies, int) or isinstance(available_copies, bool) or available_copies < 0:
+    if (
+        not isinstance(available_copies, int)
+        or isinstance(available_copies, bool)
+        or available_copies < 0
+    ):
         conn.close()
-        return jsonify({"error": "Available copies must be a non-negative integer"}), 400
+        return jsonify({
+            "error": "Available copies must be a non-negative integer"
+        }), 400
 
     if published_year is not None and (
-        not isinstance(published_year, int) or isinstance(published_year, bool)
+        not isinstance(published_year, int)
+        or isinstance(published_year, bool)
     ):
         conn.close()
         return jsonify({"error": "Published year must be an integer"}), 400
@@ -247,7 +264,9 @@ def delete_book(book_id):
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
-        return jsonify({"error": "Cannot delete a book with existing loans"}), 409
+        return jsonify({
+            "error": "Cannot delete a book with existing loans"
+        }), 409
 
     conn.close()
 
