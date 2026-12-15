@@ -1,4 +1,5 @@
 
+
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS books (
@@ -22,8 +23,10 @@ CREATE TABLE IF NOT EXISTS loans (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     book_id INTEGER NOT NULL,
     member_id INTEGER NOT NULL,
-    loan_date TEXT NOT NULL,
-    return_date TEXT,
+    borrowed_on TEXT NOT NULL,
+    due_on TEXT NOT NULL,
+    returned_on TEXT,
+    fine INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (book_id) REFERENCES books(id),
     FOREIGN KEY (member_id) REFERENCES members(id)
 );
